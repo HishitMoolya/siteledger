@@ -1,5 +1,9 @@
 # SiteLedger
 
+[Open the live demo](https://siteledger-hm.onrender.com/) · [Integration guide](docs/integration.md) · [AWS and Kubernetes](infra/README.md)
+
+The public Render demo uses temporary SQLite storage and a signed local test receiver. Its data resets when the process restarts. The full deployment uses PostgreSQL and external delivery workers.
+
 Construction operations for a small contractor, from the first quote to the last collection. Three roles share an operating record. Rust validates inbound payments and generates events with balanced accounting entries. TypeScript powers the dashboard, HTTP API, business rules and delivery workers.
 
 ## Demo logins
@@ -45,7 +49,7 @@ Compose starts PostgreSQL, a Kafka-compatible broker, the web API, an outbox wor
 - [Domain rules](src/domain.ts) enforce budget, order transitions, stock availability, invoice ceilings, duplicate reference protection and integer paise.
 - [PostgreSQL store](server/store.ts) commits the workspace, command journal and outbox together. Row locks, request IDs and version checks protect concurrent edits.
 - [Rust integration engine](integration/src/main.rs) verifies HMAC-signed INR settlements, normalizes them to payment commands and produces versioned CloudEvents. [Delivery workers](server/worker.ts) publish to Kafka or HTTPS.
-- [Terraform](infra/main.tf) targets Kubernetes. The local demo requires no cloud credentials.
+- [Terraform](infra/main.tf) targets Kubernetes. The optional [AWS stack](infra/aws/main.tf) defines EKS, EC2 workers and an ECR registry. The local demo requires no cloud credentials.
 - Quotes and internal invoices support printing and email or WhatsApp drafts. Staff send drafts manually. Contract less incurred costs is a running estimate. Tax reporting and bank settlement are outside the application.
 
 ## Tests

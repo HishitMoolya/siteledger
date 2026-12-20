@@ -104,3 +104,48 @@ resource "kubernetes_service_v1" "web" {
     }
   }
 }
+
+variable "hostname" {
+  description = "Optional HTTPS hostname. Leave empty for a cluster-internal service."
+  type        = string
+  default     = ""
+}
+variable "ingress_class" {
+  type    = string
+  default = "nginx"
+}
+resource "kubernetes_ingress_v1" "siteledger" {
+  count = var.hostname == "" ? 0 : 1
+  metadata {
+    name      = "siteledger"
+    namespace = var.namespace
+    annotations = {
+      "nginx.ingress.kubernetes.io/ssl-redirect"    = "true"
+      "nginx.ingress.kubernetes.io/proxy-body-size" = "5m"
+    }
+  }
+  spec {
+    ingress_class_name = var.ingress_class
+    tls {
+      hosts       = [var.hostname]
+      secret_name = "siteledger-tls"
+    }
+    rule {
+      host = var.hostname
+      http {
+        path {
+          path      = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = kubernetes_service_v1.web.metadata[0].name
+              port {
+                number = 80
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -46,3 +46,6 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
       - run: terraform -chdir=infra init -backend=false
       - run: terraform -chdir=infra validate
+      - run: terraform -chdir=infra/aws init -backend=false
+      - run: terraform -chdir=infra/aws validate
+      - run: terraform fmt -check -recursive infra

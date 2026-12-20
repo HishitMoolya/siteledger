@@ -13,3 +13,5 @@ playwright-report/
 SiteLedger-Demo.html
 .impeccable/questions/
 target/
+
+*.tfplan
