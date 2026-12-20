@@ -1,0 +1,10 @@
+*
+!package*.json
+!tsconfig.json
+!server/
+!src/
+!index.html
+!tests/
+!public/
+!integration/
+integration/target/

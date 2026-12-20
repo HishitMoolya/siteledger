@@ -1,0 +1,118 @@
+import { useState } from 'react'
+import { ArrowRight, BriefcaseBusiness, HardHat, Calculator, Eye, EyeOff, ArrowUpRight } from 'lucide-react'
+import { Mark, Drawing } from './Drawing'
+import { names, roles, demos, type Role } from './domain'
+import { api, offline } from './access'
+export const icons = { owner: BriefcaseBusiness, engineer: HardHat, accounts: Calculator }
+export function Login({ demo, refresh }: { demo: boolean; refresh: () => Promise<void> }) {
+  const [role, setRole] = useState<Role>('owner'),
+    [pass, setPass] = useState(''),
+    [show, reveal] = useState(false),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false)
+  async function login(role: Role, password: string) {
+    setBusy(true)
+    setError('')
+    try {
+      await api('login', { role, password })
+      await refresh()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <main className="login">
+      <section className="blueprint">
+        <Mark />
+        <h1>
+          Construction
+          <br />
+          operations
+        </h1>
+        <Drawing />
+      </section>
+      <section className="access">
+        <div className="formwrap">
+          <h2>Sign in</h2>
+          <p>Choose your role to open your workspace.</p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              login(role, pass)
+            }}
+          >
+            <div>
+              <label htmlFor="role">Role</label>
+              <select
+                id="role"
+                name="role"
+                value={role}
+                onChange={(e) => {
+                  setRole(e.target.value as Role)
+                  setPass('')
+                }}
+              >
+                {roles.map((r) => (
+                  <option value={r} key={r}>
+                    {names[r]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="password">Password</label>
+              <div className="pass">
+                <input
+                  id="password"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={pass}
+                  onChange={(e) => setPass(e.target.value)}
+                  type={show ? 'text' : 'password'}
+                  required
+                />
+                <button
+                  type="button"
+                  className="icon"
+                  aria-label={show ? 'Hide password' : 'Show password'}
+                  onClick={() => reveal(!show)}
+                >
+                  {show ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+            </div>
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <button disabled={busy} className="primary">
+              {busy ? 'Signing in…' : 'Sign in'}
+              <ArrowRight />
+            </button>
+          </form>
+          {demo && (
+            <div className="demo">
+              <h3>Try a demo account</h3>
+              <p>
+                {offline ? 'Example data is saved in this browser.' : 'Shared demo. Use fictional data only.'}
+              </p>
+              {roles.map((r) => {
+                const Icon = icons[r]
+                return (
+                  <button key={r} disabled={busy} onClick={() => login(r, demos[r])}>
+                    <Icon />
+                    <b>{names[r]}</b>
+                    <ArrowUpRight />
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  )
+}

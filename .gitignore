@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.data/
+.env*
+!.env.example
+*.tfstate*
+.terraform/
+*.tfvars
+test-results/
+playwright-report/
+*.log
+.impeccable/review/
+SiteLedger-Demo.html
+.impeccable/questions/
+target/

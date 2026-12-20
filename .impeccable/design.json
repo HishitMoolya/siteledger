@@ -1,0 +1,506 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T08:55:41Z",
+  "title": "SiteLedger design system",
+  "extensions": {
+    "colorMeta": {
+      "nav": {
+        "role": "primary",
+        "displayName": "Blueprint navy",
+        "canonical": "#102a49",
+        "tonalRamp": [
+          "oklch(15% 0.0177 254.4)",
+          "oklch(26% 0.0374 254.4)",
+          "oklch(38% 0.0525 254.4)",
+          "oklch(50% 0.0630 254.4)",
+          "oklch(62% 0.0656 254.4)",
+          "oklch(74% 0.0604 254.4)",
+          "oklch(85% 0.0400 254.4)",
+          "oklch(95% 0.0131 254.4)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Crane amber",
+        "canonical": "#ffb735",
+        "tonalRamp": [
+          "oklch(15% 0.0426 77.0)",
+          "oklch(26% 0.0900 77.0)",
+          "oklch(38% 0.1263 77.0)",
+          "oklch(50% 0.1516 77.0)",
+          "oklch(62% 0.1579 77.0)",
+          "oklch(74% 0.1453 77.0)",
+          "oklch(85% 0.0963 77.0)",
+          "oklch(95% 0.0316 77.0)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Amber hover",
+        "canonical": "#f7a718",
+        "tonalRamp": [
+          "oklch(15% 0.0439 73.6)",
+          "oklch(26% 0.0928 73.6)",
+          "oklch(38% 0.1302 73.6)",
+          "oklch(50% 0.1562 73.6)",
+          "oklch(62% 0.1627 73.6)",
+          "oklch(74% 0.1497 73.6)",
+          "oklch(85% 0.0993 73.6)",
+          "oklch(95% 0.0325 73.6)"
+        ]
+      },
+      "action-ink": {
+        "role": "primary",
+        "displayName": "Action ink",
+        "canonical": "#142942",
+        "tonalRamp": [
+          "oklch(15% 0.0146 253.9)",
+          "oklch(26% 0.0307 253.9)",
+          "oklch(38% 0.0431 253.9)",
+          "oklch(50% 0.0517 253.9)",
+          "oklch(62% 0.0539 253.9)",
+          "oklch(74% 0.0496 253.9)",
+          "oklch(85% 0.0329 253.9)",
+          "oklch(95% 0.0108 253.9)"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Drawing blue",
+        "canonical": "#205a91",
+        "tonalRamp": [
+          "oklch(15% 0.0291 250.5)",
+          "oklch(26% 0.0614 250.5)",
+          "oklch(38% 0.0862 250.5)",
+          "oklch(50% 0.1034 250.5)",
+          "oklch(62% 0.1077 250.5)",
+          "oklch(74% 0.0991 250.5)",
+          "oklch(85% 0.0657 250.5)",
+          "oklch(95% 0.0215 250.5)"
+        ]
+      },
+      "warn": {
+        "role": "secondary",
+        "displayName": "Rust",
+        "canonical": "#9c381d",
+        "tonalRamp": [
+          "oklch(15% 0.0376 35.7)",
+          "oklch(26% 0.0794 35.7)",
+          "oklch(38% 0.1114 35.7)",
+          "oklch(50% 0.1337 35.7)",
+          "oklch(62% 0.1393 35.7)",
+          "oklch(74% 0.1282 35.7)",
+          "oklch(85% 0.0850 35.7)",
+          "oklch(95% 0.0279 35.7)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#132840",
+        "tonalRamp": [
+          "oklch(15% 0.0142 253.1)",
+          "oklch(26% 0.0299 253.1)",
+          "oklch(38% 0.0420 253.1)",
+          "oklch(50% 0.0504 253.1)",
+          "oklch(62% 0.0525 253.1)",
+          "oklch(74% 0.0483 253.1)",
+          "oklch(85% 0.0320 253.1)",
+          "oklch(95% 0.0105 253.1)"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#52667a",
+        "tonalRamp": [
+          "oklch(15% 0.0108 248.6)",
+          "oklch(26% 0.0229 248.6)",
+          "oklch(38% 0.0321 248.6)",
+          "oklch(50% 0.0385 248.6)",
+          "oklch(62% 0.0401 248.6)",
+          "oklch(74% 0.0369 248.6)",
+          "oklch(85% 0.0245 248.6)",
+          "oklch(95% 0.0080 248.6)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#d8e0e8",
+        "tonalRamp": [
+          "oklch(15% 0.0038 248.0)",
+          "oklch(26% 0.0080 248.0)",
+          "oklch(38% 0.0112 248.0)",
+          "oklch(50% 0.0134 248.0)",
+          "oklch(62% 0.0139 248.0)",
+          "oklch(74% 0.0128 248.0)",
+          "oklch(85% 0.0085 248.0)",
+          "oklch(95% 0.0028 248.0)"
+        ]
+      },
+      "light": {
+        "role": "neutral",
+        "displayName": "Counter fill",
+        "canonical": "#e9eff6",
+        "tonalRamp": [
+          "oklch(15% 0.0031 252.1)",
+          "oklch(26% 0.0065 252.1)",
+          "oklch(38% 0.0091 252.1)",
+          "oklch(50% 0.0110 252.1)",
+          "oklch(62% 0.0114 252.1)",
+          "oklch(74% 0.0105 252.1)",
+          "oklch(85% 0.0070 252.1)",
+          "oklch(95% 0.0023 252.1)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f5f7fa",
+        "tonalRamp": [
+          "oklch(15% 0.0012 258.3)",
+          "oklch(26% 0.0026 258.3)",
+          "oklch(38% 0.0036 258.3)",
+          "oklch(50% 0.0044 258.3)",
+          "oklch(62% 0.0045 258.3)",
+          "oklch(74% 0.0042 258.3)",
+          "oklch(85% 0.0028 258.3)",
+          "oklch(95% 0.0009 258.3)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.9)",
+          "oklch(26% 0.0000 89.9)",
+          "oklch(38% 0.0000 89.9)",
+          "oklch(50% 0.0000 89.9)",
+          "oklch(62% 0.0000 89.9)",
+          "oklch(74% 0.0000 89.9)",
+          "oklch(85% 0.0000 89.9)",
+          "oklch(95% 0.0000 89.9)"
+        ]
+      },
+      "selected": {
+        "role": "neutral",
+        "displayName": "Selected navigation",
+        "canonical": "#254466",
+        "tonalRamp": [
+          "oklch(15% 0.0187 252.1)",
+          "oklch(26% 0.0395 252.1)",
+          "oklch(38% 0.0554 252.1)",
+          "oklch(50% 0.0665 252.1)",
+          "oklch(62% 0.0693 252.1)",
+          "oklch(74% 0.0638 252.1)",
+          "oklch(85% 0.0423 252.1)",
+          "oklch(95% 0.0139 252.1)"
+        ]
+      },
+      "pending": {
+        "role": "secondary",
+        "displayName": "Pending ink",
+        "canonical": "#795002",
+        "tonalRamp": [
+          "oklch(15% 0.0263 74.7)",
+          "oklch(26% 0.0556 74.7)",
+          "oklch(38% 0.0780 74.7)",
+          "oklch(50% 0.0936 74.7)",
+          "oklch(62% 0.0975 74.7)",
+          "oklch(74% 0.0897 74.7)",
+          "oklch(85% 0.0594 74.7)",
+          "oklch(95% 0.0195 74.7)"
+        ]
+      },
+      "pending-fill": {
+        "role": "secondary",
+        "displayName": "Pending fill",
+        "canonical": "#fff1d1",
+        "tonalRamp": [
+          "oklch(15% 0.0120 87.2)",
+          "oklch(26% 0.0253 87.2)",
+          "oklch(38% 0.0355 87.2)",
+          "oklch(50% 0.0426 87.2)",
+          "oklch(62% 0.0444 87.2)",
+          "oklch(74% 0.0408 87.2)",
+          "oklch(85% 0.0271 87.2)",
+          "oklch(95% 0.0089 87.2)"
+        ]
+      },
+      "received": {
+        "role": "secondary",
+        "displayName": "Received ink",
+        "canonical": "#166146",
+        "tonalRamp": [
+          "oklch(15% 0.0228 164.1)",
+          "oklch(26% 0.0481 164.1)",
+          "oklch(38% 0.0676 164.1)",
+          "oklch(50% 0.0811 164.1)",
+          "oklch(62% 0.0845 164.1)",
+          "oklch(74% 0.0777 164.1)",
+          "oklch(85% 0.0515 164.1)",
+          "oklch(95% 0.0169 164.1)"
+        ]
+      },
+      "received-fill": {
+        "role": "secondary",
+        "displayName": "Received fill",
+        "canonical": "#def3ea",
+        "tonalRamp": [
+          "oklch(15% 0.0068 168.2)",
+          "oklch(26% 0.0143 168.2)",
+          "oklch(38% 0.0201 168.2)",
+          "oklch(50% 0.0241 168.2)",
+          "oklch(62% 0.0251 168.2)",
+          "oklch(74% 0.0231 168.2)",
+          "oklch(85% 0.0153 168.2)",
+          "oklch(95% 0.0050 168.2)"
+        ]
+      },
+      "ordered": {
+        "role": "secondary",
+        "displayName": "Ordered ink",
+        "canonical": "#205785",
+        "tonalRamp": [
+          "oklch(15% 0.0256 247.4)",
+          "oklch(26% 0.0541 247.4)",
+          "oklch(38% 0.0760 247.4)",
+          "oklch(50% 0.0912 247.4)",
+          "oklch(62% 0.0950 247.4)",
+          "oklch(74% 0.0874 247.4)",
+          "oklch(85% 0.0579 247.4)",
+          "oklch(95% 0.0190 247.4)"
+        ]
+      },
+      "ordered-fill": {
+        "role": "secondary",
+        "displayName": "Ordered fill",
+        "canonical": "#deecfc",
+        "tonalRamp": [
+          "oklch(15% 0.0071 251.7)",
+          "oklch(26% 0.0150 251.7)",
+          "oklch(38% 0.0211 251.7)",
+          "oklch(50% 0.0253 251.7)",
+          "oklch(62% 0.0264 251.7)",
+          "oklch(74% 0.0243 251.7)",
+          "oklch(85% 0.0161 251.7)",
+          "oklch(95% 0.0053 251.7)"
+        ]
+      },
+      "warn-fill": {
+        "role": "secondary",
+        "displayName": "Warning fill",
+        "canonical": "#ffebe6",
+        "tonalRamp": [
+          "oklch(15% 0.0062 34.3)",
+          "oklch(26% 0.0131 34.3)",
+          "oklch(38% 0.0183 34.3)",
+          "oklch(50% 0.0220 34.3)",
+          "oklch(62% 0.0229 34.3)",
+          "oklch(74% 0.0211 34.3)",
+          "oklch(85% 0.0140 34.3)",
+          "oklch(95% 0.0046 34.3)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Construction heading at sign-in."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Workspace page or sign-in title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Ledger caption."
+      },
+      "subheading": {
+        "displayName": "Subheading",
+        "purpose": "Demo account heading and compact captions."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default interface text and data."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Input labels."
+      },
+      "detail": {
+        "displayName": "Detail",
+        "purpose": "Record references and dates."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Secondary and utility actions."
+      },
+      "status": {
+        "displayName": "Status",
+        "purpose": "State names within badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "toast",
+        "value": "0 6px 18px #102a4920",
+        "purpose": "Raise the save confirmation over the ledger."
+      }
+    ],
+    "motion": [
+      {
+        "name": "controls",
+        "value": ".16s ease",
+        "purpose": "Transition button and link background, border and text colors."
+      },
+      {
+        "name": "drawer",
+        "value": ".2s cubic-bezier(.19,1,.22,1)",
+        "purpose": "Enter from 24px right at 60% opacity if reduced motion is off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "single-column",
+        "value": "1150px"
+      },
+      {
+        "name": "menu-overlay",
+        "value": "960px"
+      },
+      {
+        "name": "mobile",
+        "value": "740px"
+      }
+    ],
+    "focusRings": [
+      {
+        "name": "default",
+        "value": "3px solid #377eb9",
+        "offset": "3px"
+      },
+      {
+        "name": "sidebar",
+        "value": "3px solid #ffb735",
+        "offset": "3px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Create a new record from a page heading.",
+      "html": "<button type=\"button\" class=\"ds-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg>New enquiry</button>",
+      "css": ".ds-btn{box-sizing:border-box;font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid var(--border, #d8e0e8);background:white;border-radius:7px;padding:8px 13px;font-size:13.725px;font-weight:600;text-decoration:none;min-height:38px;background:var(--accent, #ffb735);border-color:var(--accent, #ffb735);color:#142942;min-height:42px;font-weight:650}.ds-btn svg{flex:none}.ds-btn:hover:not(:disabled){background:#f7a718;border-color:#f7a718}.ds-btn:focus-visible{outline:3px solid #377eb9;outline-offset:3px}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Offer a secondary action in a drawer.",
+      "html": "<button type=\"button\" class=\"ds-btn\">Cancel</button>",
+      "css": ".ds-btn{box-sizing:border-box;font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid var(--border, #d8e0e8);background:white;border-radius:7px;padding:8px 13px;font-size:13.725px;font-weight:600;text-decoration:none;min-height:38px;}.ds-btn svg{flex:none}.ds-btn:hover:not(:disabled){background:#edf3f9;border-color:#a2b4c7}.ds-btn:focus-visible{outline:3px solid #377eb9;outline-offset:3px}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Utility link",
+      "kind": "button",
+      "refersTo": "button-link",
+      "description": "Open the full activity history from its caption.",
+      "html": "<button type=\"button\" class=\"ds-btn\">View all<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path></svg></button>",
+      "css": ".ds-btn{box-sizing:border-box;font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid var(--border, #d8e0e8);background:white;border-radius:7px;padding:8px 13px;font-size:13.725px;font-weight:600;text-decoration:none;min-height:38px;background:transparent;border-color:transparent;padding:7px;color:var(--blue, #205a91)}.ds-btn svg{flex:none}.ds-btn:hover:not(:disabled){background:#edf3f9;border-color:#a2b4c7}.ds-btn:focus-visible{outline:3px solid #377eb9;outline-offset:3px}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Open record",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Open a specific project from its ledger row.",
+      "html": "<button type=\"button\" class=\"ds-btn\" aria-label=\"Open Bayview Residences\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg></button>",
+      "css": ".ds-btn{box-sizing:border-box;font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid var(--border, #d8e0e8);background:white;border-radius:7px;padding:8px 13px;font-size:13.725px;font-weight:600;text-decoration:none;min-height:38px;background:transparent;border-color:transparent;padding:7px;color:var(--blue, #205a91);width:38px;height:38px;flex:none}.ds-btn svg{flex:none}.ds-btn:hover:not(:disabled){background:#edf3f9;border-color:#a2b4c7}.ds-btn:focus-visible{outline:3px solid #377eb9;outline-offset:3px}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Form field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Identify a site team in an entry form.",
+      "html": "<label class=\"ds-label\">Contractor / team<input class=\"ds-field\" type=\"text\"></label>",
+      "css": ".ds-label{font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;font-size:14.1px;font-weight:600;display:block;min-width:0}.ds-field{box-sizing:border-box;font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;display:block;width:100%;min-width:0;font-size:15px;font-weight:400;background:white;margin-top:6px;border-radius:7px;border:1px solid #b9c6d3;padding:11px 12px;min-height:44px;caret-color:var(--blue, #205a91)}.ds-field:focus-visible{outline:3px solid #377eb9;outline-offset:3px}@media(max-width:740px){.ds-field{font-size:16px}}"
+    },
+    {
+      "name": "Workspace navigation",
+      "kind": "nav",
+      "refersTo": "navigation-current",
+      "description": "Emphasize the active destination and show outstanding counts.",
+      "html": "<nav class=\"ds-nav\"><button type=\"button\" class=\"ds-btn\" aria-current=\"page\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"></rect><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"></rect></svg>Overview</button><button type=\"button\" class=\"ds-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"21\" r=\"1\"></circle><circle cx=\"19\" cy=\"21\" r=\"1\"></circle><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"></path></svg>Procurement<em>4</em></button></nav>",
+      "css": ".ds-btn{box-sizing:border-box;font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid var(--border, #d8e0e8);background:white;border-radius:7px;padding:8px 13px;font-size:13.725px;font-weight:600;text-decoration:none;min-height:38px;border:0;background:none;color:#dfeaf7;justify-content:start;font-size:14.7px;font-weight:500;gap:13px;min-height:45px}.ds-btn svg{flex:none}.ds-btn:hover:not(:disabled){background:#28496b}.ds-btn:focus-visible{outline:3px solid var(--accent, #ffb735);outline-offset:3px}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{opacity:.55;cursor:default}.ds-nav{display:grid;gap:5px;background:var(--nav, #102a49);padding:15px}.ds-btn[aria-current]{background:#254466;color:white}.ds-btn[aria-current] svg{color:var(--accent, #ffb735)}.ds-btn em{font:600 12.45px Plex,system-ui,sans-serif;background:var(--light, #e9eff6);padding:2px 7px;border-radius:5px;color:var(--dim, #52667a);font-style:normal;margin-left:auto;color:#d4e5f8;background:#315273}"
+    },
+    {
+      "name": "Record status",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Pair text with a distinct tonal fill for each status group.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-pending\">Pending</span><span class=\"ds-badge ds-received\">Received</span><span class=\"ds-badge ds-ordered\">Ordered</span><span class=\"ds-badge ds-overdue\">Overdue</span></div>",
+      "css": ".ds-badges{display:flex;flex-wrap:wrap;gap:8px}.ds-badge{font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;display:inline-block;padding:4px 8px;border-radius:5px;font-weight:550;font-size:12.6px;background:var(--light, #e9eff6)}.ds-pending{background:#fff1d1;color:#795002}.ds-received{background:#def3ea;color:#166146}.ds-ordered{background:#deecfc;color:#205785}.ds-overdue{background:#ffebe6;color:var(--warn, #9c381d)}"
+    },
+    {
+      "name": "Approval queue",
+      "kind": "card",
+      "refersTo": "ledger",
+      "description": "Group the record name, site, vendor and amount in one actionable row.",
+      "html": "<section class=\"ds-ledger\"><h2>Needs approval <em>1</em></h2><button type=\"button\" class=\"ds-btn\"><span><strong>Film-faced plywood</strong><small>Bayview Residences · Coastal Timber</small></span><b>₹1,46,000</b><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path></svg></button></section>",
+      "css": ".ds-btn{box-sizing:border-box;font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid var(--border, #d8e0e8);background:white;border-radius:7px;padding:8px 13px;font-size:13.725px;font-weight:600;text-decoration:none;min-height:38px;padding:17px 21px;width:100%;min-width:0;border-radius:0;border:0;border-bottom:1px solid #e4e9ee;font-size:14.1px;justify-content:start;text-align:left;font-weight:400;overflow-wrap:anywhere;gap:10px;border-bottom:0}.ds-btn svg{flex:none}.ds-btn:hover:not(:disabled){background:#edf3f9;border-color:#a2b4c7}.ds-btn:focus-visible{outline:3px solid #377eb9;outline-offset:3px}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{opacity:.55;cursor:default}.ds-ledger{font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;background:white;border:1px solid var(--border, #d8e0e8);border-radius:10px;min-width:0;overflow:hidden;align-self:start}.ds-ledger h2{display:flex;align-items:center;box-sizing:border-box;font:800 17.85px/1.18 Manrope,Plex,sans-serif;letter-spacing:-.035em;margin:0;padding:14px 21px;min-height:66px;border-bottom:1px solid var(--border, #d8e0e8);flex-wrap:wrap}.ds-ledger em{font:600 12.45px Plex,system-ui,sans-serif;background:var(--light, #e9eff6);padding:2px 7px;border-radius:5px;color:var(--dim, #52667a);font-style:normal;letter-spacing:0;margin-left:6px}.ds-btn strong{font-weight:600}.ds-btn small{display:block;font-size:12.9px;margin-top:3px;color:var(--dim, #52667a)}.ds-btn b{margin-left:auto;white-space:nowrap}.ds-btn svg{color:var(--blue, #205a91);margin-left:4px}@media(max-width:740px){.ds-ledger h2{padding:10px 14px;min-height:58px;font-size:16.05px}.ds-btn{padding:14px;gap:8px}.ds-btn svg{margin:0}.ds-btn b{font-size:13.5px}}"
+    },
+    {
+      "name": "Demo accounts",
+      "kind": "custom",
+      "refersTo": "demo-role",
+      "description": "Present all three demo accounts with equal emphasis.",
+      "html": "<div class=\"ds-roles\"><button type=\"button\" class=\"ds-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 12h.01\"></path><path d=\"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\"></path><path d=\"M22 13a18.15 18.15 0 0 1-20 0\"></path><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"></rect></svg><b>Business owner</b><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg></button><button type=\"button\" class=\"ds-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5\"></path><path d=\"M14 6a6 6 0 0 1 6 6v3\"></path><path d=\"M4 15v-3a6 6 0 0 1 6-6\"></path><rect x=\"2\" y=\"15\" width=\"20\" height=\"4\" rx=\"1\"></rect></svg><b>Site engineer</b><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg></button><button type=\"button\" class=\"ds-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"></rect><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"></line><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"></line><path d=\"M16 10h.01\"></path><path d=\"M12 10h.01\"></path><path d=\"M8 10h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M8 14h.01\"></path><path d=\"M12 18h.01\"></path><path d=\"M8 18h.01\"></path></svg><b>Accounts</b><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg></button></div>",
+      "css": ".ds-btn{box-sizing:border-box;font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid var(--border, #d8e0e8);background:white;border-radius:7px;padding:8px 13px;font-size:13.725px;font-weight:600;text-decoration:none;min-height:38px;width:100%;padding:13px 0;border:none;border-bottom:1px solid var(--border, #d8e0e8);border-radius:0;justify-content:start;gap:13px;font-size:14.7px}.ds-btn svg{flex:none}.ds-btn:hover:not(:disabled){background:#edf3f9;border-color:#a2b4c7}.ds-btn:focus-visible{outline:3px solid #377eb9;outline-offset:3px}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{opacity:.55;cursor:default}.ds-roles{display:grid;background:white}.ds-btn svg{color:var(--blue, #205a91)}.ds-btn svg:last-child{margin-left:auto}"
+    },
+    {
+      "name": "Save confirmation",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Confirm the outcome of a successful save.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg>Entry saved</div>",
+      "css": ".ds-toast{font:15px/1.48 Plex,system-ui,sans-serif;color:var(--ink, #132840);font-variant-numeric:tabular-nums;background:var(--nav, #102a49);color:white;border-radius:8px;box-shadow:0 6px 18px #102a4920;padding:14px 20px;display:flex;gap:9px;align-items:center;max-width:90vw;width:max-content;overflow-wrap:anywhere;z-index:5;box-sizing:border-box;max-width:100%}.ds-toast svg{color:var(--accent, #ffb735);flex:none}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The site ledger",
+    "overview": "An amber tower crane and a blue line drawing of exposed floor slabs establish the setting at sign-in. Fine construction lines cross the navy panel. The separate white panel gives the role selector, password field and three demo accounts room to breathe.\n\nInside the workspace, the same navy anchors navigation. Fine horizontal rules divide the bright work surface into records. Project names lead each row, with locations and references below. Aligned figures make it easy to compare costs across sites.",
+    "keyCharacteristics": [
+      "A detailed construction drawing at sign-in",
+      "Equal emphasis for all three demo roles",
+      "White ledgers with fine rules and tabular figures",
+      "Amber primary actions and blue utilities"
+    ],
+    "rules": [
+      {
+        "name": "The Status Rule",
+        "body": "Write the status inside its badge so a reader can distinguish Paid from Accepted even though they share a color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Record Rule",
+        "body": "Preserve each column name as a data label when rows reflow. Show labels above mobile values and leave the record title and action controls self-explanatory.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do give all three demo roles the same row height, type and icon treatment.",
+      "Do keep the selected project in the workspace bar and the current role in navigation.",
+      "Do retain separate Spent and Committed values when the ledger reflows."
+    ],
+    "donts": [
+      "Don't place the crane or grid behind form labels or ledger values.",
+      "Don't use amber primary styling for export links or row-opening arrows.",
+      "Don't rely on a color alone to communicate status or completion."
+    ]
+  }
+}
