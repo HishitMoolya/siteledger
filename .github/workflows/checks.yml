@@ -34,6 +34,9 @@ jobs:
       - run: npm test
         env:
           TEST_DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/postgres
+      - run: node --import tsx tests/load.ts
+        env:
+          TEST_DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/postgres
       - run: node --import tsx tests/kafka.ts
         env:
           TEST_DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/postgres
@@ -49,3 +52,19 @@ jobs:
       - run: terraform -chdir=infra/aws init -backend=false
       - run: terraform -chdir=infra/aws validate
       - run: terraform fmt -check -recursive infra
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: ledger-ci
+      - run: bash tests/cluster.sh
+      - if: failure()
+        run: |
+          kubectl --context kind-ledger-ci -n siteledger get pods
+          kubectl --context kind-ledger-ci -n siteledger get events --sort-by=.lastTimestamp | tail -20
