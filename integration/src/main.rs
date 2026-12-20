@@ -69,14 +69,15 @@ fn envelope(v: &Value) -> Result<Value, &'static str> {
     let pair = match action {
         "pay" => Some(("Bank", "Trade receivables")),
         "bill" => Some(("Trade receivables", "Contract revenue")),
-        "receive" | "expense" => Some(("Site costs", "Trade payables")),
+        "payout" => Some(("Trade payables", "Bank")),
+        "labour" | "receive" | "expense" => Some(("Site costs", "Trade payables")),
         "create" | "quote" | "accept" | "decline" | "request" | "approve" | "reject" | "log"
-        | "use" => None,
+        | "use" | "close" | "boq" | "measured" => None,
         _ => return Err("invalid"),
     };
     let mut entries = vec![];
     if let Some((dr, cr)) = pair {
-        let amount = if action == "receive" {
+        let amount = if action == "receive" || action == "labour" {
             &v["receiptAmount"]
         } else {
             &command["amount"]

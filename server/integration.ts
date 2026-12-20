@@ -63,12 +63,11 @@ async function settle(
   const data = command.parse(parsed.command)
   if (data.type !== 'pay') throw new Problem('Payment required.')
   const requestId = 'erp:' + parsed.id
-  await db.write('accounts', data, null, requestId, destinations(demo))
+  await db.write('accounts', data, null, requestId, destinations(demo), 'erp')
   const [row] = await db.transaction((q) => q('SELECT seq FROM journal WHERE request_id=$1', [requestId]))
   return { accepted: true, eventId: parsed.id, sequence: Number(row.seq) }
 }
-export function inbound(app: Express, db: Store, demo: boolean) {
-  const secret = process.env.PAYMENT_SECRET
+export function inbound(app: Express, db: Store, demo: boolean, secret = process.env.PAYMENT_SECRET) {
   if (secret && secret.length < 32) throw Error('PAYMENT_SECRET requires at least 32 characters.')
   if (secret && !demo)
     app.post(
@@ -105,7 +104,7 @@ export function inbound(app: Express, db: Store, demo: boolean) {
       },
     )
 }
-export function integrationApi(app: Express, db: Store, demo: boolean) {
+export function integrationApi(app: Express, db: Store, demo: boolean, secret = process.env.PAYMENT_SECRET) {
   app.use('/api/integrations', (_, res, next) => {
     if (res.locals.role === 'engineer') throw new Problem('Accounts access needed.', 403)
     next()
@@ -118,7 +117,7 @@ export function integrationApi(app: Express, db: Store, demo: boolean) {
     res.json({
       rows,
       targets: destinations(demo),
-      inbound: demo ? sandbox(demo) : !!process.env.PAYMENT_SECRET,
+      inbound: demo ? sandbox(demo) : !!secret,
     })
   })
   app.post('/api/integrations/retry', async (req, res) => {

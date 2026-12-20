@@ -19,7 +19,7 @@ COPY --from=engine /rust/target/release/siteledger-integration /usr/local/bin/si
 ENV LEDGER_ENGINE=/usr/local/bin/siteledger-integration
 COPY package*.json ./
 COPY server ./server
-COPY src/domain.ts src/seed.ts ./src/
+COPY src/domain.ts src/seed.ts src/visibility.ts ./src/
 RUN mkdir .data && chown node:node .data
 ENV HOST=0.0.0.0 PORT=4310 NODE_ENV=production
 EXPOSE 4310

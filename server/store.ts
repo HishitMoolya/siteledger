@@ -1,10 +1,17 @@
+import { cloudSnapshot } from './cloud'
 import { engine } from './integration'
 import pg from 'pg'
-import { apply, empty, Problem, type State, type Role, type Command } from '../src/domain'
+import { apply, conflicts, empty, Problem, type State, type Role, type Command } from '../src/domain'
 import { fixture } from '../src/seed'
 
-type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
-export async function openStore(url: string | undefined, dir: string, demo: boolean) {
+export type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
+export async function openStore(
+  url: string | undefined,
+  dir: string,
+  demo: boolean,
+  cloud?: ReturnType<typeof cloudSnapshot>,
+) {
+  if (cloud && (!demo || dir !== 'memory://' || url)) throw Error('HTTPS storage requires an isolated demo')
   const pool = url ? new pg.Pool({ connectionString: url }) : undefined
   const sqlite = !pool && demo && dir === 'memory://' ? (await import('./sqlite')).demoStore() : undefined
   const db = pool || sqlite ? undefined : new (await import('@electric-sql/pglite')).PGlite(dir)
@@ -49,26 +56,44 @@ export async function openStore(url: string | undefined, dir: string, demo: bool
     if ((await q('SELECT demo FROM workspace WHERE id=1'))[0].demo !== demo)
       throw Error('Use a separate database for demo and production.')
   })
+  if (cloud) await transaction(cloud.restore)
+  const sync = async (q: Query) => {
+    if (cloud?.stale()) await cloud.restore(q)
+  }
   const read = async () =>
-    transaction(async (q) => (await q('SELECT doc FROM workspace WHERE id=1'))[0].doc as State)
-  async function write(role: Role, c: Command, version: number | null, requestId: string, targets: string[]) {
+    transaction(async (q) => {
+      await sync(q)
+      return (await q('SELECT doc FROM workspace WHERE id=1'))[0].doc as State
+    })
+  async function write(
+    role: Role,
+    c: Command,
+    version: number | null,
+    requestId: string,
+    targets: string[],
+    actor = String(role),
+  ) {
     return transaction(async (q) => {
+      await sync(q)
       const s = (await q('SELECT doc FROM workspace WHERE id=1 FOR UPDATE'))[0].doc as State
       const [old] = await q('SELECT actor, payload=$2::jsonb AS same FROM journal WHERE request_id=$1', [
         requestId,
         JSON.stringify(c),
       ])
       if (old) {
-        if (old.actor !== role || !old.same) throw new Problem('Request ID already used.', 409)
+        if (old.actor !== actor || !old.same) throw new Problem('Request ID already used.', 409)
         return s
       }
-      if (version !== null && version !== s.version)
+      if (version !== null && conflicts(s, c, version))
         throw new Problem('The site changed. Refresh and review before saving.', 409)
       const event = apply(s, role, c)
+      event.actor = actor
       const receiptAmount =
-        c.type === 'receive'
-          ? s.projects.find((x) => x.id === c.project)?.orders.find((o) => o.id === c.ref)?.amount
-          : undefined
+        c.type === 'labour'
+          ? c.crew * c.rate
+          : c.type === 'receive'
+            ? s.projects.find((x) => x.id === c.project)?.receipts?.[0].amount
+            : undefined
       const envelope = await engine({
         op: 'event',
         event,
@@ -79,13 +104,14 @@ export async function openStore(url: string | undefined, dir: string, demo: bool
       await q('INSERT INTO journal(seq,request_id,actor,payload,event) VALUES ($1,$2,$3,$4,$5)', [
         s.version,
         requestId,
-        role,
+        actor,
         JSON.stringify(c),
         JSON.stringify(envelope),
       ])
       for (const target of targets)
         await q('INSERT INTO outbox(seq,target) VALUES ($1,$2)', [s.version, target])
       await q('UPDATE workspace SET doc=$1 WHERE id=1', [JSON.stringify(s)])
+      await cloud?.persist(q)
       return s
     })
   }

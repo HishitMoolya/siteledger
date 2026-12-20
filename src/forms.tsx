@@ -1,6 +1,17 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { Plus, Trash2, ScanLine, X } from 'lucide-react'
-import { type Project, type Action, type Command, labels, totals, today, Problem } from './domain'
+import {
+  type Project,
+  type Action,
+  type Command,
+  labels,
+  totals,
+  received,
+  payables,
+  measured,
+  today,
+  Problem,
+} from './domain'
 import { api, offline } from './access'
 export const cash = (n: number) => '₹' + (n / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })
 export const when = (v: string) =>
@@ -75,9 +86,11 @@ export function Edit({
   const order = p?.orders.find((x) => x.id === ref),
     bill = p?.bills.find((x) => x.id === ref),
     q = p?.quotes.find((x) => x.id === ref)
+  const payable = p && payables(p).find((x) => x.id === ref)
+  const line = p?.boq?.find((x) => x.id === ref)
   const actions: Partial<Record<Action, string>> = {
     accept: 'Confirm client acceptance',
-    receive: 'Receive full order',
+    receive: 'Record delivery',
     pay: 'Save payment',
     create: 'Save enquiry',
     bill: 'Save invoice',
@@ -86,12 +99,15 @@ export function Edit({
     use: 'Issue materials',
   }
   async function extract(f: File) {
+    setScan('')
+    setTotal('')
     setBusy(true)
     error('')
     try {
       const result = await api('ocr', f)
       setScan(result.text)
       if (result.total) setTotal(result.total)
+      else error('No unambiguous total found. Enter the bill amount manually.')
     } catch (e) {
       error((e as Error).message)
     } finally {
@@ -221,24 +237,91 @@ export function Edit({
                 {order.id} · {order.item}
               </b>
               <p>
-                {order.vendor} · {order.qty} {order.unit} × {cash(order.rate)} = {cash(order.amount)}
+                {order.vendor} · {order.qty} {order.unit}{' '}
+                {order.rate > 0 && (
+                  <>
+                    × {cash(order.rate)} = {cash(order.amount)}
+                  </>
+                )}
               </p>
               {a === 'approve' && <p>Available after approval · {cash(t.available - order.amount)}</p>}
               {a === 'receive' && (
-                <p>This adds the full quantity to stock and posts {cash(order.amount)} to site costs once.</p>
+                <>
+                  {field('Supplier bill number', 'reference')}
+                  {field(
+                    'Quantity delivered',
+                    'qty',
+                    'number',
+                    order.qty - received(order),
+                    order.qty - received(order),
+                  )}
+                  <p>
+                    Use the supplier’s unique bill number for this delivery. Enter just the quantity received
+                    today.
+                  </p>
+                </>
               )}
               {a === 'use' && (
                 <>
                   {field(
-                    'Quantity to issue (' + (order.qty - order.used) + ' ' + order.unit + ' available)',
+                    'Quantity to issue (' + (received(order) - order.used) + ' ' + order.unit + ' available)',
                     'qty',
                     'number',
                     undefined,
-                    order.qty - order.used,
+                    received(order) - order.used,
                   )}
                   {field('Work area or purpose', 'note')}
                 </>
               )}
+            </>
+          )}
+          {a === 'close' && (
+            <>
+              {field('Handover notes', 'note')}
+              <p>
+                Site operations will be locked. Client billing, collections and supplier payments remain
+                available.
+              </p>
+            </>
+          )}
+          {a === 'boq' && (
+            <>
+              {field('Work item', 'item')}
+              {field('Unit', 'unit')}
+              {field('Planned quantity', 'qty', 'number')}
+              {field('Cost per unit (₹)', 'rate', 'money')}
+            </>
+          )}
+          {a === 'measured' && line && (
+            <>
+              <b>
+                {line.item} · {line.qty - measured(p, line.id)} {line.unit} remaining
+              </b>
+              {field('Completed quantity', 'qty', 'number', undefined, line.qty - measured(p, line.id))}
+              {field('Measurement notes', 'note')}
+            </>
+          )}
+          {a === 'labour' && (
+            <>
+              {field('Crew or contractor', 'vendor')}
+              {field('Attendance date', 'day', 'date', today())}
+              {field('Workers present', 'crew', 'number')}
+              {field('Daily wage per worker (₹)', 'rate', 'money')}
+              {field('Wage sheet number', 'reference')}
+              <p>This records wages owed. Record the actual payment in Payables.</p>
+            </>
+          )}
+          {a === 'payout' && payable && (
+            <>
+              <b>
+                {payable.vendor} · {payable.reference}
+              </b>
+              <p>
+                {cash(payable.balance)} outstanding. Record an existing payment only. No funds will be
+                transferred.
+              </p>
+              {field('Bank reference', 'reference')}
+              {field('Amount paid (₹)', 'amount', 'money', payable.balance / 100, payable.balance / 100)}
             </>
           )}
           {a === 'log' && (
@@ -256,7 +339,7 @@ export function Edit({
           )}
           {a === 'expense' && (
             <>
-              <p>Use for labour and other direct costs. Received orders already count towards spend.</p>
+              <p>Use for direct expenses only. Deliveries and wage sheets already count towards spend.</p>
               {!offline && (
                 <label>
                   <span>
@@ -265,6 +348,7 @@ export function Edit({
                   </span>
                   <input
                     type="file"
+                    disabled={busy}
                     accept="image/jpeg,image/png"
                     onChange={(e) => e.target.files?.[0] && extract(e.target.files[0])}
                   />
@@ -288,6 +372,7 @@ export function Edit({
                   type="number"
                   name="amount"
                   value={total}
+                  disabled={busy}
                   onChange={(e) => setTotal(e.target.value)}
                 />
               </label>

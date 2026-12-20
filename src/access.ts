@@ -1,7 +1,16 @@
-import { apply, command, demos, Problem, type Role, type State } from './domain'
+import { visible } from './visibility'
+import { apply, conflicts, command, demos, Problem, type Role, type State } from './domain'
 import { fixture } from './seed'
 export const offline = import.meta.env.VITE_OFFLINE === 'true'
-export type Session = { role: Role | null; demo: boolean; state: State | null }
+export type Session = {
+  zoho?: boolean
+  individual?: boolean
+  actor?: string
+  restricted?: boolean
+  role: Role | null
+  demo: boolean
+  state: State | null
+}
 export async function api(path: string, data?: any) {
   if (offline) {
     const store = 'siteledger.sample.v1'
@@ -14,11 +23,12 @@ export async function api(path: string, data?: any) {
     const role = sessionStorage.getItem('sl-user') as Role | null
     const s: State = JSON.parse(localStorage.getItem(store) || 'null') || fixture()
     if (path === 'command') {
-      if (!role || s.version !== data.version) throw new Problem('Refresh the workspace before saving.', 409)
+      if (!role || conflicts(s, data.data, data.version))
+        throw new Problem('Refresh the workspace before saving.', 409)
       apply(s, role, command.parse(data.data))
       localStorage.setItem(store, JSON.stringify(s))
     }
-    return { demo: true, role, state: role ? s : null }
+    return { demo: true, role, state: role ? visible(s, role) : null }
   }
   const file = data instanceof File
   const res = await fetch('/api/' + path, {

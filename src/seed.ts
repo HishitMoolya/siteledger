@@ -76,7 +76,7 @@ export function fixture() {
     )
     const ref = p.orders[0].id
     write({ type: 'approve', project, ref }, -7)
-    write({ type: 'receive', project, ref }, -6, 'engineer')
+    write({ type: 'receive', project, ref, qty: 500, reference: project + '-CEMENT' }, -6, 'engineer')
     write({ type: 'use', project, ref, qty: 340, note: 'Slab casting' }, -4, 'engineer')
     write(
       {

@@ -326,7 +326,7 @@ aside {
   width: 232px;
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 20px;
   color: #dfeaf7;
   padding: 26px 15px 18px;
   overflow: auto;

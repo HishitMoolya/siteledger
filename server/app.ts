@@ -1,3 +1,7 @@
+import { zoho } from './zoho'
+import { visible } from '../src/visibility'
+import { validPassword, staffSchema, type Staff } from './users'
+import { extractTotal } from './ocr'
 import express, { type Request, type Response } from 'express'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { spawn } from 'node:child_process'
@@ -46,8 +50,17 @@ function ocr(input: Buffer) {
     t.stdin.end(input)
   })
 }
-export function createApp(db: Store, demo: boolean) {
-  const keys = passwords(demo),
+export function createApp(
+  db: Store,
+  demo: boolean,
+  users?: Staff[],
+  paymentSecret = process.env.PAYMENT_SECRET,
+  books = demo ? null : zoho(process.env),
+) {
+  const staff = demo
+    ? undefined
+    : users || (process.env.STAFF_JSON ? staffSchema.parse(JSON.parse(process.env.STAFF_JSON)) : undefined)
+  const keys = staff ? undefined : passwords(demo),
     app = express(),
     metrics = new Registry()
   const actions = new Counter({
@@ -82,7 +95,7 @@ export function createApp(db: Store, demo: boolean) {
       )
     next()
   })
-  inbound(app, db, demo)
+  inbound(app, db, demo, paymentSecret)
   app.get('/health', async (_, res) => {
     await db.transaction((q) => q('SELECT 1'))
     res.json({ ok: true })
@@ -121,10 +134,20 @@ export function createApp(db: Store, demo: boolean) {
   )
   const attempts = new Map<string, { count: number; end: number }>()
   app.post('/api/login', async (req, res) => {
-    const { role, password } = z
-      .object({ role: z.enum(roles), password: z.string().max(256) })
+    const {
+      role: requested,
+      password,
+      username,
+    } = z
+      .object({
+        role: z.enum(roles).optional(),
+        username: z.string().trim().toLowerCase().max(96).optional(),
+        password: z.string().max(256),
+      })
       .parse(req.body)
-    const key = req.ip + role,
+    const user = staff?.find((x) => x.id === username)
+    const role = staff ? user?.role : requested
+    const key = req.ip + ':' + (staff ? user?.id || 'unknown' : requested),
       now = Date.now()
     const a = attempts.get(key) || { count: 0, end: now + 60000 }
     if (a.end < now) {
@@ -132,9 +155,12 @@ export function createApp(db: Store, demo: boolean) {
       a.end = now + 60000
     }
     if (a.count >= 10) throw new Problem('Too many attempts. Try again in a minute.', 429)
-    if (!timingSafeEqual(digest(password), digest(keys[role]))) {
-      a.count++
-      attempts.set(key, a)
+    a.count++
+    attempts.set(key, a)
+    const valid = staff
+      ? await validPassword(user, password)
+      : !!role && timingSafeEqual(digest(password), digest(keys![role]))
+    if (!role || !valid) {
       throw new Problem('Check your role and password.', 401)
     }
     attempts.delete(key)
@@ -143,7 +169,7 @@ export function createApp(db: Store, demo: boolean) {
       await q('DELETE FROM sessions WHERE expires<=now() OR token=$1', [session(req)])
       await q("INSERT INTO sessions VALUES($1,$2,now()+interval '8 hours')", [
         digest(raw).toString('hex'),
-        role,
+        user ? 'staff:' + user.id + ':' + digest(JSON.stringify(user)).toString('hex') : role,
       ])
     })
     res
@@ -164,19 +190,55 @@ export function createApp(db: Store, demo: boolean) {
     const [s] = await db.transaction((q) =>
       q('SELECT actor FROM sessions WHERE token=$1 AND expires>now()', [session(req)]),
     )
-    res.locals.role = s?.actor
-    if (!s && req.path !== '/state') throw new Problem('Sign in again.', 401)
+    const member = staff?.find(
+      (u) => 'staff:' + u.id + ':' + digest(JSON.stringify(u)).toString('hex') === s?.actor,
+    )
+    res.locals.role = staff ? member?.role : roles.includes(s?.actor) ? s.actor : undefined
+    res.locals.actor = member?.id || res.locals.role
+    res.locals.sites = member?.sites
+    if (!res.locals.role && req.path !== '/state') throw new Problem('Sign in again.', 401)
     next()
   })
-  integrationApi(app, db, demo)
+  app.use('/api/integrations', (_, res, next) => {
+    if (res.locals.sites) throw new Problem('Company-wide access required.', 403)
+    next()
+  })
+  integrationApi(app, db, demo, paymentSecret)
+  app.post('/api/integrations/zoho', async (req, res) => {
+    if (!books || demo) throw new Problem('Zoho Books is disconnected.', 503)
+    const { project, invoice, number } = z
+      .strictObject({ project: z.string(), invoice: z.string(), number: z.string().trim().min(1).max(100) })
+      .parse(req.body)
+    const bill = (await db.read()).projects.find((p) => p.id === project)?.bills.find((b) => b.id === invoice)
+    if (!bill) throw new Problem('No such site invoice.', 404)
+    res.json(await books(bill, number))
+  })
   app.get('/api/state', async (_, res) =>
-    res.json({ demo, role: res.locals.role || null, state: res.locals.role ? await db.read() : null }),
+    res.json({
+      demo,
+      zoho: !!books && !demo && !res.locals.sites && ['owner', 'accounts'].includes(res.locals.role),
+      individual: !!staff,
+      actor: res.locals.actor,
+      restricted: !!res.locals.sites,
+      role: res.locals.role || null,
+      state: res.locals.role ? visible(await db.read(), res.locals.role, res.locals.sites) : null,
+    }),
   )
   app.post('/api/command', async (req, res) => {
     const { data, version, requestId } = z
       .object({ data: command, version: z.number().int().nonnegative(), requestId: z.uuid() })
       .parse(req.body)
-    const state = await db.write(res.locals.role as Role, data, version, requestId, destinations(demo))
+    if (res.locals.sites && (!('project' in data) || !res.locals.sites.includes(data.project)))
+      throw new Problem('This project is outside your assignment.', 403)
+    const result = await db.write(
+      res.locals.role as Role,
+      data,
+      version,
+      requestId,
+      destinations(demo),
+      res.locals.actor,
+    )
+    const state = visible(result, res.locals.role, res.locals.sites)
     actions.inc({ action: data.type })
     res.json({ state })
   })
@@ -188,11 +250,7 @@ export function createApp(db: Store, demo: boolean) {
     )
       throw new Problem('Choose a PNG or JPEG.')
     const text = await ocr(req.body)
-    const total = text
-      .match(
-        /(?:grand total|amount due|(?<!sub )\btotal)\s*[:₹\s]*(?:INR|Rs\.?)?\s*([\d,]+(?:\.\d{1,2})?)/i,
-      )?.[1]
-      .replaceAll(',', '')
+    const total = extractTotal(text)
     res.json({ text, total })
   })
   app.use(express.static('dist'))

@@ -17,13 +17,19 @@ test('Order approval reserves funds, delivery posts costs exactly once, usage ca
     ref = order.id
   const before = totals(p)
   assert.throws(() => apply(s, 'engineer', { type: 'approve', project, ref }), /role/)
-  assert.throws(() => apply(s, 'engineer', { type: 'receive', project, ref }), /changed/)
+  assert.throws(
+    () => apply(s, 'engineer', { type: 'receive', project, ref, qty: order.qty, reference: 'T-1' }),
+    /changed/,
+  )
   apply(s, 'owner', { type: 'approve', project, ref })
   assert.equal(totals(p).available, before.available - order.amount)
-  apply(s, 'engineer', { type: 'receive', project, ref })
+  apply(s, 'engineer', { type: 'receive', project, ref, qty: order.qty, reference: 'T-1' })
   assert.equal(totals(p).committed, before.committed)
   assert.equal(totals(p).spent, before.spent + order.amount)
-  assert.throws(() => apply(s, 'owner', { type: 'receive', project, ref }), /changed/)
+  assert.throws(
+    () => apply(s, 'owner', { type: 'receive', project, ref, qty: order.qty, reference: 'T-1' }),
+    /changed/,
+  )
   assert.throws(
     () => apply(s, 'engineer', { type: 'use', project, ref, qty: order.qty + 1, note: 'test' }),
     /stock/,

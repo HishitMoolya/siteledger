@@ -1,3 +1,4 @@
+import { Books } from './Books'
 import { Integrations } from './Integrations'
 import { useState, useRef, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -5,6 +6,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Building2,
+  Ruler,
+  Users,
+  Receipt,
   Check,
   Cable,
   ClipboardList,
@@ -38,6 +42,10 @@ import {
   type Bill,
   Problem,
   totals,
+  activated,
+  received,
+  measured,
+  payables,
   allowed,
   names,
   labels,
@@ -52,6 +60,9 @@ const sections = {
   Procurement: ShoppingCart,
   Materials: Package,
   'Site diary': ClipboardList,
+  'Bill of quantities': Ruler,
+  Labour: Users,
+  Payables: Receipt,
   Finance: Wallet,
   Activity: History,
   Integrations: Cable,
@@ -129,7 +140,7 @@ function App() {
     try {
       const next = await api('state')
       setSession(next)
-      if (!next.role) {
+      if (!next.role || next.actor !== session?.actor || next.role !== session?.role) {
         edit(undefined)
         preview(undefined)
         setPage('Overview')
@@ -187,14 +198,16 @@ function App() {
         )}
       </div>
     )
-  if (!session.role || !session.state) return <Login demo={session.demo} refresh={refresh} />
+  if (!session.role || !session.state)
+    return <Login individual={session.individual} demo={session.demo} refresh={refresh} />
   const { state, role, demo } = session
   const { projects, events } = state
-  const live = projects.filter((x) => totals(x).contract),
-    leads = projects.filter((x) => !totals(x).contract)
-  const p = projects.find((x) => x.id === selected) || live[0] || leads[0]
+  const live = projects.filter((x) => activated(x) && !x.closed && totals(x).progress < 100),
+    finished = projects.filter((x) => activated(x) && (x.closed || totals(x).progress === 100)),
+    leads = projects.filter((x) => !activated(x))
+  const p = projects.find((x) => x.id === selected) || live[0] || finished[0] || leads[0]
   const t = p && totals(p),
-    active = t?.contract > 0
+    active = !!p && activated(p)
   const Icon = icons[role],
     engineer = role === 'engineer',
     accounts = role === 'accounts'
@@ -211,6 +224,8 @@ function App() {
     </button>
   )
   function action(a: Action, label = labels[a], ref?: string, project = p, primary = false) {
+    if (a !== 'create' && project?.closed && !['bill', 'pay', 'payout'].includes(a)) return null
+    if (['log', 'request', 'boq'].includes(a) && project && totals(project).progress === 100) return null
     return allowed(role, a) ? (
       <button className={primary ? 'primary' : ''} onClick={() => edit({ action: a, ref, project })}>
         {primary && <Plus />}
@@ -304,6 +319,8 @@ function App() {
       !active &&
       !p.quotes.some((q) => q.status === 'Pending') &&
       action('quote', 'Quotation', undefined, p, true),
+    'Bill of quantities': active && action('boq', 'Add item', undefined, p, true),
+    Labour: active && action('labour', 'Record labour', undefined, p, true),
     Procurement: active && action('request', 'Material request', undefined, p, true),
     'Site diary': active && action('log', 'Site entry', undefined, p, true),
     Finance: active && (
@@ -315,6 +332,11 @@ function App() {
   }
   function exportCosts() {
     const sites = page === 'Overview' ? projects : [p]
+    if (engineer)
+      return download('site-progress-' + today(), [
+        ['Site', 'Location', 'Progress %', 'Crew'],
+        ...sites.map((x) => [x.name, x.location, totals(x).progress, x.logs[0]?.crew || 0]),
+      ])
     download('siteledger-' + today(), [
       [
         'Site',
@@ -352,7 +374,12 @@ function App() {
             <span>
               <History />
             </span>
-            <div>{note(e.summary, siteName(e.project) + ' · ' + names[e.role])}</div>
+            <div>
+              {note(
+                e.summary,
+                siteName(e.project) + ' · ' + (e.actor && e.actor !== e.role ? e.actor : names[e.role]),
+              )}
+            </div>
             <time>{when(e.created)}</time>
           </div>
         ))}
@@ -394,7 +421,7 @@ function App() {
                   : cash(accounts ? a.billed : x.budget),
                 engineer ? (x.logs[0]?.crew ?? '—') : cash(accounts ? a.due : a.spent),
                 engineer
-                  ? x.orders.filter((o) => o.status === 'Received' && o.used < o.qty).length
+                  ? x.orders.filter((o) => received(o) > o.used).length
                   : cash(accounts ? a.paid : a.committed),
                 <div className="progress">
                   <progress value={a.progress} max="100" />
@@ -412,6 +439,26 @@ function App() {
             empty="Accepted quotations will appear here. Start with a client enquiry."
           />
         </section>
+        {finished.length > 0 && (
+          <section className="ledger">
+            <div className="caption">
+              <h2>Completed sites</h2>
+            </div>
+            <Rows
+              cols={['Project', 'Handover', 'Actions']}
+              rows={finished.map((x) => [
+                note(x.name, x.location),
+                x.closed ? note('Closed · ' + when(x.closed.created), x.closed.note) : 'Awaiting handover',
+                <div className="actions">
+                  {!x.closed && action('close', 'Close site', undefined, x)}
+                  {link('Procurement', 'Orders', x)}
+                  {link(engineer ? 'Site diary' : 'Finance', 'Open', x)}
+                </div>,
+              ])}
+              empty=""
+            />
+          </section>
+        )}
         <div className="split">
           <section className="ledger">
             <div className="caption">
@@ -423,7 +470,7 @@ function App() {
             {queue.map((x) => (
               <button key={x.id} className="queue" onClick={() => go(x.to, x.project)}>
                 <div>{note(x.label, x.project.name + ' · ' + x.detail)}</div>
-                <b>{cash(x.amount)}</b>
+                {!engineer && <b>{cash(x.amount)}</b>}
                 <ArrowRight />
               </button>
             ))}
@@ -442,6 +489,11 @@ function App() {
   }
   function body() {
     if (page === 'Overview') return overview()
+    if (
+      engineer &&
+      ['Enquiries', 'Quotations', 'Finance', 'Payables', 'Labour', 'Integrations'].includes(page)
+    )
+      return <p>Choose an operational view.</p>
     if (page === 'Integrations')
       return <Integrations projects={projects} owner={role === 'owner'} refresh={refresh} />
     if (page === 'Activity') return <section className="ledger">{timeline(true)}</section>
@@ -492,20 +544,118 @@ function App() {
           This project needs an accepted quotation. {link('Quotations', 'View quotations')}
         </div>
       )
+    if (page === 'Bill of quantities') {
+      const lines = p.boq || []
+      return (
+        <>
+          <section className="ledger">
+            <div className="caption">
+              <h2>Planned work</h2>
+              {!engineer && <b>{cash(lines.reduce((sum, l) => sum + l.rate * l.qty, 0))} planned</b>}
+            </div>
+            <Rows
+              cols={['Item', 'Planned', 'Measured', ...(engineer ? [] : ['Cost']), 'Action']}
+              rows={lines.map((l) => [
+                l.item,
+                l.qty + ' ' + l.unit,
+                measured(p, l.id) + ' ' + l.unit,
+                ...(engineer ? [] : [cash(l.qty * l.rate)]),
+                measured(p, l.id) < l.qty ? action('measured', 'Measure', l.id) : 'Complete',
+              ])}
+              empty="The owner can add planned quantities and unit costs."
+            />
+          </section>
+          <section className="ledger">
+            <div className="caption">
+              <h2>Measurements</h2>
+            </div>
+            <Rows
+              cols={['Date', 'Item', 'Quantity', 'Notes']}
+              rows={(p.measured || []).map((m) => [
+                when(m.created),
+                lines.find((x) => x.id === m.ref)?.item,
+                m.qty,
+                m.note,
+              ])}
+              empty="New measurements will appear here."
+            />
+          </section>
+        </>
+      )
+    }
+    if (page === 'Labour')
+      return (
+        <section className="ledger">
+          <div className="caption">
+            <h2>Attendance and wages</h2>
+            <b>{cash((p.labour || []).reduce((a, l) => a + l.amount, 0))} accrued</b>
+          </div>
+          <Rows
+            cols={['Date', 'Contractor', 'Workers', 'Daily rate', 'Wages']}
+            rows={(p.labour || []).map((l) => [
+              when(l.day),
+              note(l.vendor, l.reference),
+              l.crew,
+              cash(l.rate),
+              cash(l.amount),
+            ])}
+            empty="Record a crew’s attendance and daily rate to calculate wages owed."
+          />
+        </section>
+      )
+    if (page === 'Payables')
+      return (
+        <>
+          <section className="ledger">
+            <div className="caption">
+              <h2>Supplier and crew balances</h2>
+              <b>{cash(t.payable)} due</b>
+            </div>
+            <Rows
+              cols={['Vendor', 'Reference', 'Cost', 'Balance', 'Action']}
+              rows={payables(p).map((x) => [
+                note(x.vendor, x.note),
+                x.reference,
+                cash(x.amount),
+                cash(x.balance),
+                x.balance ? action('payout', 'Record payment', x.id) : 'Paid',
+              ])}
+              empty="Received goods, expenses and wages appear here."
+            />
+          </section>
+          <section className="ledger">
+            <div className="caption">
+              <h2>Payments made</h2>
+            </div>
+            <Rows
+              cols={['Date', 'Vendor', 'Bank reference', 'Paid']}
+              rows={(p.payouts || []).map((x) => [
+                when(x.created),
+                payables(p).find((l) => l.id === x.ref)?.vendor,
+                x.reference,
+                cash(x.amount),
+              ])}
+              empty="No payments recorded."
+            />
+          </section>
+        </>
+      )
     if (page === 'Procurement')
       return (
         <section className="ledger">
           <div className="caption">
             <h2>Purchase orders</h2>
-            <span className={t.available < 0 ? 'late' : ''}>{cash(t.available)} available</span>
+            {!engineer && (
+              <span className={t.available < 0 ? 'late' : ''}>{cash(t.available)} available</span>
+            )}
           </div>
           <Rows
-            cols={['Order', 'Supplier', 'Quantity', 'Amount', 'Status', 'Action']}
+            cols={['Order', 'Supplier', 'Quantity', ...(engineer ? [] : ['Amount']), 'Status', 'Action']}
             rows={rows(p).map((o) => [
               note(o.item, o.id),
               o.vendor,
-              o.qty + ' ' + o.unit,
-              cash(o.amount),
+              received(o) + ' / ' + o.qty + ' ' + o.unit,
+              ...(engineer ? [] : [cash(o.amount)]),
               tag(o.status),
               <div className="actions">
                 {o.status === 'Requested' ? (
@@ -541,14 +691,14 @@ function App() {
             <Rows
               cols={['Material', 'Supplier', 'Received', 'Issued', 'Available', 'Action']}
               rows={p.orders
-                .filter((o) => o.status === 'Received')
+                .filter((o) => received(o) > 0)
                 .map((o) => [
                   note(o.item, o.id),
                   o.vendor,
-                  o.qty + ' ' + o.unit,
+                  received(o) + ' ' + o.unit,
                   o.used,
-                  o.qty - o.used + ' ' + o.unit,
-                  o.qty > o.used ? action('use', 'Issue', o.id) || 'In stock' : 'Depleted',
+                  received(o) - o.used + ' ' + o.unit,
+                  received(o) > o.used ? action('use', 'Issue', o.id) || 'In stock' : 'Depleted',
                 ])}
               empty="Receive an order in Procurement to add stock."
             />
@@ -617,6 +767,7 @@ function App() {
             empty="Create an invoice for a completed milestone."
           />
         </section>
+        {session?.zoho && p.bills.length > 0 && <Books key={p.id + '-' + state.version} project={p} />}
         <section className="ledger">
           <div className="caption">
             <h2>Payments received</h2>
@@ -633,12 +784,7 @@ function App() {
           </div>
           <Rows
             cols={['Reference', 'Vendor', 'Item', 'Cost']}
-            rows={[
-              ...p.expenses.map((e) => [e.reference, e.vendor, e.note, cash(e.amount)]),
-              ...p.orders
-                .filter((o) => o.status === 'Received')
-                .map((o) => [o.id, o.vendor, o.item, cash(o.amount)]),
-            ]}
+            rows={payables(p).map((e) => [e.reference, e.vendor, e.note, cash(e.amount)])}
             empty="Received orders and direct expenses appear here."
           />
         </section>
@@ -677,7 +823,9 @@ function App() {
         <Mark />
         <nav>
           {(Object.keys(sections) as Page[]).map((k) => {
-            if (k === 'Integrations' && (offline || engineer)) return null
+            if (engineer && ['Enquiries', 'Quotations', 'Labour', 'Payables', 'Finance'].includes(k))
+              return null
+            if (k === 'Integrations' && (offline || engineer || session.restricted)) return null
             const I = sections[k]
             return (
               <button
@@ -695,7 +843,7 @@ function App() {
         </nav>
         <div className="identity">
           <Icon />
-          <div>{note(names[role], demo ? 'Demo account' : 'Workspace access')}</div>
+          <div>{note(names[role], demo ? 'Demo account' : session.actor || 'Workspace access')}</div>
           <button
             className="icon"
             aria-label="Sign out"
@@ -703,7 +851,7 @@ function App() {
             onClick={async () => {
               try {
                 await api('logout', {})
-                setSession({ role: null, demo, state: null })
+                setSession({ role: null, demo, individual: session.individual, state: null })
                 setPage('Overview')
                 select('')
                 toggle(false)
@@ -735,7 +883,7 @@ function App() {
               {projects.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.name}
-                  {totals(x).contract ? '' : ' · Enquiry'}
+                  {x.closed ? ' · Closed' : activated(x) ? '' : ' · Enquiry'}
                 </option>
               ))}
             </select>

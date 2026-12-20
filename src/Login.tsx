@@ -4,8 +4,17 @@ import { Mark, Drawing } from './Drawing'
 import { names, roles, demos, type Role } from './domain'
 import { api, offline } from './access'
 export const icons = { owner: BriefcaseBusiness, engineer: HardHat, accounts: Calculator }
-export function Login({ demo, refresh }: { demo: boolean; refresh: () => Promise<void> }) {
+export function Login({
+  demo,
+  refresh,
+  individual,
+}: {
+  demo: boolean
+  individual?: boolean
+  refresh: () => Promise<void>
+}) {
   const [role, setRole] = useState<Role>('owner'),
+    [username, identify] = useState(''),
     [pass, setPass] = useState(''),
     [show, reveal] = useState(false),
     [error, setError] = useState(''),
@@ -14,7 +23,7 @@ export function Login({ demo, refresh }: { demo: boolean; refresh: () => Promise
     setBusy(true)
     setError('')
     try {
-      await api('login', { role, password })
+      await api('login', individual ? { username, password } : { role, password })
       await refresh()
     } catch (e) {
       setError((e as Error).message)
@@ -36,31 +45,43 @@ export function Login({ demo, refresh }: { demo: boolean; refresh: () => Promise
       <section className="access">
         <div className="formwrap">
           <h2>Sign in</h2>
-          <p>Choose your role to open your workspace.</p>
+          <p>{individual ? 'Use your staff account.' : 'Choose your role to open your workspace.'}</p>
           <form
             onSubmit={(e) => {
               e.preventDefault()
               login(role, pass)
             }}
           >
-            <div>
-              <label htmlFor="role">Role</label>
-              <select
-                id="role"
-                name="role"
-                value={role}
-                onChange={(e) => {
-                  setRole(e.target.value as Role)
-                  setPass('')
-                }}
-              >
-                {roles.map((r) => (
-                  <option value={r} key={r}>
-                    {names[r]}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {individual ? (
+              <label>
+                Staff ID
+                <input
+                  required
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => identify(e.target.value)}
+                />
+              </label>
+            ) : (
+              <div>
+                <label htmlFor="role">Role</label>
+                <select
+                  id="role"
+                  name="role"
+                  value={role}
+                  onChange={(e) => {
+                    setRole(e.target.value as Role)
+                    setPass('')
+                  }}
+                >
+                  {roles.map((r) => (
+                    <option value={r} key={r}>
+                      {names[r]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label htmlFor="password">Password</label>
               <div className="pass">
