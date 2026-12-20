@@ -1,6 +1,6 @@
 # Connecting an ERP
 
-The public demo connects only to a test receiver on the same service. A real integration requires a dedicated deployment, an authorized upstream system and a mapping from its invoice IDs to SiteLedger IDs. This adapter records settlements reported by the upstream system. It never initiates transfers.
+The public demo sends integration events only to a test receiver on the same service. A real integration requires a dedicated deployment, an authorized upstream system and a mapping from its invoice IDs to SiteLedger IDs. This adapter records settlements reported by the upstream system. It never initiates transfers.
 
 ## Payment imports
 
@@ -49,14 +49,25 @@ The API writes the updated workspace, a journal record and one outbox row per de
 | --- | --- | --- |
 | Client invoice | Trade receivables | Contract revenue |
 | Incoming payment | Bank | Trade receivables |
-| Material receipt or direct expense | Site costs | Trade payables |
+| Partial or full receipt, wage sheet or direct expense | Site costs | Trade payables |
+| Supplier or crew payment | Trade payables | Bank |
 
-This mapping treats expenses as accrued costs. Supplier payments, statutory tax accounting and corrections require separate workflows. Other site events have an empty entries array.
+This mapping treats expenses as accrued costs. Each delivery books only the received quantity at the approved rate. Statutory tax accounting and corrections require separate workflows. Other site events have an empty entries array.
 
 - **Kafka** uses topic `siteledger.events.v1` with the site ID as the message key. Provision the topic in advance for restricted brokers. Use TLS with SASL/PLAIN on a compatible managed service.
 - **HTTPS** sends the same JSON as a POST. Verify the raw request bytes with the timestamp algorithm above and an independent `WEBHOOK_SECRET`. The `Idempotency-Key` header is the journal sequence. A 2xx response acknowledges delivery. Redirects are rejected.
 - **Retries** use exponential backoff from five seconds. Delivery stops after eight failed attempts. The owner can requeue a failed delivery from Integrations. Consumers should deduplicate by deployment, event source and ID and tolerate out-of-order retries. Retain an acknowledgement before returning success.
 - **Monitoring** exposes `siteledger_pending_deliveries`, `siteledger_failed_deliveries`, `siteledger_request_seconds` and `siteledger_saves_total` at `/metrics`. Alert on failed deliveries and persistent backlog. Limit the endpoint to trusted scrapers with the configured bearer token.
+
+## Zoho Books
+
+This optional [connector](../server/zoho.ts) compares an existing client invoice against Zoho Books. Use a dedicated private deployment with company-wide finance access. The shared demo and multi-host server disable it.
+
+1. Register a client in the correct [Zoho data centre](https://www.zoho.com/books/api/v3/introduction/). Authorize only `ZohoBooks.invoices.READ` with offline access, following the [OAuth instructions](https://www.zoho.com/books/api/v3/oauth/).
+2. Put `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN` and the numeric `ZOHO_ORGANIZATION_ID` in the web service secret manager. `ZOHO_DC` defaults to `in`. Use the suffix for the tenant’s actual data centre. Restart the web service.
+3. In **Finance → Zoho Books**, select the local invoice, confirm its Zoho invoice number and choose **Compare balances**. The request searches the [invoices API](https://www.zoho.com/books/api/v3/invoices/) for an exact number and checks total and outstanding balance in integer paise. Review the customer and scope separately before relying on the match.
+
+Draft, void, ambiguous and non-INR results are rejected. OAuth refresh occurs on demand. An HTTP 401 triggers one retry. A rate limit returns a visible error. The connector never creates invoices or payments, and it stores no external balances. Automated tests use simulated provider responses. Live verification requires an authorized Zoho Books organization.
 
 ## Verification
 
