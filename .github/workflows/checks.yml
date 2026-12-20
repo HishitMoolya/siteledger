@@ -6,7 +6,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      CHROMIUM_PATH: /usr/bin/google-chrome
     services:
+      kafka:
+        image: apache/kafka:3.9.1
+        ports: ["9092:9092"]
       postgres:
         image: postgres:17-alpine
         env:
@@ -29,7 +34,11 @@ jobs:
       - run: npm test
         env:
           TEST_DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/postgres
-      - run: npx playwright install --with-deps chromium
+      - run: node --import tsx tests/kafka.ts
+        env:
+          TEST_DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/postgres
+          TEST_KAFKA_BROKERS: 127.0.0.1:9092
+      - run: google-chrome --version
       - run: npm run e2e
       - run: npm run offline
       - run: DEMO_URL="file://$PWD/SiteLedger-Demo.html" npm run e2e

@@ -191,3 +191,67 @@ test('Production starts empty, rejects demo passwords and uses a secure cookie',
   assert.match((await login(process.env.OWNER_PASSWORD)).headers.get('set-cookie')!, /Secure/)
   assert.equal((await fetch(root + '/metrics')).status, 403)
 })
+
+test('ERP accepts signed payments once and rejects tampering and conflicting event IDs', async (t) => {
+  const db = await openStore(undefined, 'memory://', false)
+  const env = {
+    OWNER_PASSWORD: randomUUID(),
+    ENGINEER_PASSWORD: randomUUID(),
+    ACCOUNTS_PASSWORD: randomUUID(),
+    PAYMENT_SECRET: randomUUID(),
+  }
+  const original = { ...process.env }
+  Object.assign(process.env, env)
+  const app = createApp(db, false).listen(0, '127.0.0.1')
+  await once(app, 'listening')
+  t.after(async () => {
+    app.close()
+    await db.close()
+    for (const key of Object.keys(env)) {
+      if (original[key] === undefined) delete process.env[key]
+      else process.env[key] = original[key]
+    }
+  })
+  const addr = app.address()
+  if (!addr || typeof addr === 'string') throw Error('No port')
+  const project = 'SL-001'
+  const commands: Command[] = [
+    create,
+    { type: 'quote', project, lines: [{ description: 'Plinth', qty: 1, rate: 40000 }] },
+    { type: 'accept', project, ref: 'QT-002' },
+    { type: 'bill', project, note: 'Plinth', amount: 40000, due: today() },
+  ]
+  for (const [i, c] of commands.entries()) await db.write('owner', c, i, randomUUID(), [])
+  const incoming = {
+    eventId: 'settled-33',
+    project,
+    invoice: 'INV-004',
+    reference: 'IN-33',
+    currency: 'INR',
+    amountPaise: 12000,
+  }
+  const ts = String(Math.floor(Date.now() / 1000))
+  const { createHmac } = await import('node:crypto')
+  const send = async (amountPaise: number, valid = true) => {
+    const body = JSON.stringify({ ...incoming, amountPaise })
+    const signature = createHmac('sha256', env.PAYMENT_SECRET)
+      .update(ts + '.' + body)
+      .digest('hex')
+    return fetch('http://127.0.0.1:' + addr.port + '/integrations/v1/payments', {
+      method: 'POST',
+      body,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-SiteLedger-Timestamp': ts,
+        'X-SiteLedger-Signature': valid ? signature : '0'.repeat(64),
+      },
+    })
+  }
+  assert.equal((await send(12000, false)).status, 401)
+  assert.equal((await send(12000)).status, 200)
+  assert.equal((await send(12000)).status, 200)
+  assert.equal((await send(11000)).status, 409)
+  const state = await db.read()
+  assert.equal(state.version, 5)
+  assert.equal(totals(state.projects[0]).due, 28000)
+})

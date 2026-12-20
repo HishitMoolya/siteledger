@@ -1,5 +1,4 @@
 import { engine } from './integration'
-import { PGlite } from '@electric-sql/pglite'
 import pg from 'pg'
 import { apply, empty, Problem, type State, type Role, type Command } from '../src/domain'
 import { fixture } from '../src/seed'
@@ -7,8 +6,10 @@ import { fixture } from '../src/seed'
 type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
 export async function openStore(url: string | undefined, dir: string, demo: boolean) {
   const pool = url ? new pg.Pool({ connectionString: url }) : undefined
-  const db = pool ? undefined : new PGlite(dir)
+  const sqlite = !pool && demo && dir === 'memory://' ? (await import('./sqlite')).demoStore() : undefined
+  const db = pool || sqlite ? undefined : new (await import('@electric-sql/pglite')).PGlite(dir)
   async function transaction<T>(fn: (q: Query) => Promise<T>): Promise<T> {
+    if (sqlite) return sqlite.transaction(fn)
     if (db)
       return db.transaction(async (t) =>
         fn(async (sql, args) => (await t.query<Record<string, any>>(sql, args)).rows),
@@ -93,6 +94,7 @@ export async function openStore(url: string | undefined, dir: string, demo: bool
     write,
     transaction,
     close: async () => {
+      sqlite?.close()
       await pool?.end()
       await db?.close()
     },
