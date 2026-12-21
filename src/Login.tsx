@@ -20,6 +20,7 @@ export function Login({
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
   async function login(role: Role, password: string) {
+    if (busy) return
     setBusy(true)
     setError('')
     try {
@@ -47,6 +48,7 @@ export function Login({
           <h2>Sign in</h2>
           <p>{individual ? 'Use your staff account.' : 'Choose your role to open your workspace.'}</p>
           <form
+            aria-busy={busy}
             onSubmit={(e) => {
               e.preventDefault()
               login(role, pass)
@@ -70,6 +72,7 @@ export function Login({
                   name="role"
                   value={role}
                   onChange={(e) => {
+                    setError('')
                     setRole(e.target.value as Role)
                     setPass('')
                   }}
@@ -90,13 +93,17 @@ export function Login({
                   autoComplete="current-password"
                   placeholder="Enter your password"
                   value={pass}
-                  onChange={(e) => setPass(e.target.value)}
+                  onChange={(e) => {
+                    setError('')
+                    setPass(e.target.value)
+                  }}
                   type={show ? 'text' : 'password'}
                   required
                 />
                 <button
                   type="button"
                   className="icon"
+                  aria-pressed={show}
                   aria-label={show ? 'Hide password' : 'Show password'}
                   onClick={() => reveal(!show)}
                 >

@@ -1,10 +1,14 @@
 # SiteLedger
 
+[![SiteLedger checks](https://github.com/HishitMoolya/siteledger/actions/workflows/checks.yml/badge.svg)](https://github.com/HishitMoolya/siteledger/actions/workflows/checks.yml)
+
+SiteLedger tracks purchase orders, partial deliveries, stock and billing. The owner, site engineer and accounts team each see the information they need for their part of a transaction.
+
 [Open the live demo](https://siteledger-hm.onrender.com/) · [Integration guide](docs/integration.md) · [AWS and Kubernetes](infra/README.md)
 
 The shared demo runs on Render and saves work to Supabase PostgreSQL through its HTTPS API. The demo receiver only handles test events. Use fictional data, as everyone with a demo login shares this workspace. The private deployment uses direct PostgreSQL transactions and can deliver events to Kafka and signed HTTPS endpoints.
 
-Construction operations for a small contractor, from the first quote to the last collection. Three roles share an operating record. Rust validates inbound payments and generates events with balanced accounting entries. TypeScript powers the dashboard, HTTP API, business rules and delivery workers.
+Rust validates inbound payments and prepares balanced accounting entries. TypeScript handles the dashboard, HTTP API, business rules and delivery workers.
 
 ## Demo logins
 
@@ -19,6 +23,10 @@ Select a role and enter its password, or use the one-click demo buttons. The sam
 The owner manages approvals and handover. Engineers can see operational quantities and enter quoted unit prices for requests. The API withholds actual costs, budgets, client invoices and payment records from engineers. Accounts can handle invoices, wage sheets and payments. Integration payloads require company-wide financial access. Private deployments support [named staff, project assignments and separate tenant databases](infra/README.md#staff-and-tenant-isolation).
 
 ## Try the handoff
+
+Use the three demo buttons to change roles. For a quick check, order ten units at ₹100 each and receive four. The order should now show **₹400 spent and ₹600 still committed**. Recording payment for the same delivery should reduce the payable without adding another ₹400 to costs.
+
+[Follow the browser test](tests/app.spec.ts) · [Inspect the transaction rules](src/domain.ts) · [Review the cluster test](tests/cluster.sh)
 
 1. Sign in as the site engineer. In **Procurement**, request a material for Bayview Residences.
 2. Switch to the owner. Approve the request and check that available budget falls by the order value.
